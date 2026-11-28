@@ -1,0 +1,21 @@
+{
+  "name": "egensolve/cloud-sdk-http",
+  "version": "0.2.0",
+  "description": "Shared HTTP transport for Egensolve Cloud PHP SDKs.",
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": "^8.4"
+  },
+  "conflict": {
+    "egensolve/realtime": "*"
+  },
+  "suggest": {
+    "ext-curl": "Required by the default HTTP transport when no transport is injected."
+  },
+  "autoload": {
+    "psr-4": {
+      "Egensolve\\Realtime\\Contracts\\Http\\": "src/Http/"
+    }
+  }
+}

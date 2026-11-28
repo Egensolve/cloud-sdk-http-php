@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use Egensolve\Realtime\Contracts\Http\JsonClient;
+use Egensolve\Realtime\Contracts\Http\Transport;
+use Egensolve\Realtime\Contracts\Http\TransportResponse;
+
+$transport = new class () implements Transport {
+    public function send(string $method, string $url, array $headers, ?string $body, int $timeoutSeconds, int $maxResponseBytes): TransportResponse
+    {
+        return new TransportResponse(200, [], '{"state":"ready"}');
+    }
+};
+
+$client = new JsonClient('https://storage.example', str_repeat('x', 32), $transport, 5);
+foreach (['/api/v1/media/policy', '/api/v1/artifacts/test'] as $path) {
+    if ($client->request('GET', $path)->data['state'] !== 'ready') {
+        throw new RuntimeException('Shared HTTP transport returned an unexpected response.');
+    }
+}
+try {
+    $client->request('GET', '/api/admin/v1/installations');
+} catch (InvalidArgumentException) {
+    return;
+}
+throw new RuntimeException('Shared HTTP transport accepted an unrelated route.');
