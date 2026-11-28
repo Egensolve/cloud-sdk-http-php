@@ -26,7 +26,8 @@ final readonly class JsonClient
     {
         $method = \strtoupper($method);
         if (! \in_array($method, ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], true)
-            || ! \preg_match('#^/api/v1/(?:media|artifacts|intelligence)/[A-Za-z0-9._~!$&\'()*+,;=:@%/-]*$#D', $path)) {
+            || (! \preg_match('#^/api/v1/(?:media|artifacts|intelligence)/[A-Za-z0-9._~!$&\'()*+,;=:@%/-]*$#D', $path)
+                && ! self::isCallsSessionPath($path))) {
             throw new \InvalidArgumentException('ERS HTTP method or path is invalid.');
         }
         $headers = ['Accept' => 'application/json', 'Authorization' => 'Bearer '.$this->machineCredential];
@@ -62,5 +63,27 @@ final readonly class JsonClient
             \is_string($decoded['message'] ?? null) ? $decoded['message'] : 'ERS HTTP request failed.',
             \is_array($decoded['details'] ?? null) ? $decoded['details'] : [],
         );
+    }
+
+    private static function isCallsSessionPath(string $path): bool
+    {
+        if (! \preg_match(
+            '#^/api/v1/calls/sessions(?:/([A-Za-z0-9._~%-]+)(?:/(?:state|join-credentials|participants/([A-Za-z0-9._~%-]+)(?:/(?:readmit|publication-stops|publication-policy))?))?)?$#D',
+            $path,
+            $parts,
+        )) {
+            return false;
+        }
+        foreach (\array_slice($parts, 1) as $segment) {
+            $reference = \rawurldecode($segment);
+            if (! \preg_match('/^[!-~]{1,128}$/D', $reference)
+                || \strpbrk($reference, '/\\') !== false
+                || $reference === '.' || $reference === '..'
+                || \rawurlencode($reference) !== $segment) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

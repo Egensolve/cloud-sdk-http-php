@@ -1,6 +1,6 @@
 {
   "name": "egensolve/cloud-sdk-http",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Shared HTTP transport for Egensolve Cloud PHP SDKs.",
   "type": "library",
   "license": "MIT",

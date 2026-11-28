@@ -124,6 +124,12 @@ export const serviceReleaseTargets = {
   "artifacts-php": { name: "egensolve/artifacts", ecosystem: "composer" },
   "artifacts-dart": { name: "egensolve_artifacts", ecosystem: "dart" },
   "cloud-sdk-http-php": { name: "egensolve/cloud-sdk-http", ecosystem: "composer" },
+  "intelligence-typescript": { name: "@egensolve/intelligence", ecosystem: "npm" },
+  "intelligence-php": { name: "egensolve/intelligence", ecosystem: "composer" },
+  "intelligence-dart": { name: "egensolve_intelligence", ecosystem: "dart" },
+  "calls-typescript": { name: "@egensolve/calls", ecosystem: "npm", license: "SEE LICENSE IN LICENSE" },
+  "calls-react": { name: "@egensolve/calls-react", ecosystem: "npm", license: "SEE LICENSE IN LICENSE" },
+  "calls-php": { name: "egensolve/calls", ecosystem: "composer", license: "proprietary" },
 };
 
 export function validateReceipt(receipt) {
@@ -373,7 +379,7 @@ function identity(root, receipt) {
     if (
       metadata.name !== receipt.name ||
       metadata.version !== receipt.version ||
-      metadata.license !== "MIT"
+      metadata.license !== (serviceReleaseTargets[receipt.package]?.license ?? "MIT")
     )
       fail("package identity/license mismatch");
     if (
@@ -382,6 +388,8 @@ function identity(root, receipt) {
         `https://github.com/${receipt.repository}.git`
     )
       fail("npm repository metadata must match trusted publisher");
+    if (receipt.package === "calls-react" && metadata.peerDependencies?.["@egensolve/calls"] !== receipt.version)
+      fail("Calls React must use the exact matching Calls core");
   } else {
     const spec = readFileSync(join(root, "pubspec.yaml"), "utf8");
     if (

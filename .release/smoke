@@ -16,7 +16,7 @@ $transport = new class () implements Transport {
 };
 
 $client = new JsonClient('https://storage.example', str_repeat('x', 32), $transport, 5);
-foreach (['/api/v1/media/policy', '/api/v1/artifacts/test'] as $path) {
+foreach (['/api/v1/media/policy', '/api/v1/artifacts/test', '/api/v1/intelligence/profiles', '/api/v1/calls/sessions/test-call'] as $path) {
     if ($client->request('GET', $path)->data['state'] !== 'ready') {
         throw new RuntimeException('Shared HTTP transport returned an unexpected response.');
     }
